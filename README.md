@@ -1,13 +1,10 @@
-# Burgundy Reverie
+# Sidhant & Shreya: wedding invitation
 
-Zetron Tech wedding invitation. Live demo: https://abhijith-anagha.wedding.zetron.in/
-
+Client version of the Burgundy Reverie design by Zetron Tech.
 This is a static website: there is no build step. Preview it with `npx serve .`
 
-## For a client
-1. Copy this repository for the client. Never edit this master repository.
-2. Search and replace the demo couple (Abhijith & Anagha), parents, dates, venues and map links
-   (in `index.html`, and in the config or `assets` JavaScript files where present).
-3. Replace photos and music with the client's files, keeping the same file names.
-4. Keep the "Crafted by Zetron Tech" credit and the WhatsApp number +91 80759 88090 (`zetron.js`).
-5. Deploy the folder to Cloudflare Pages and attach `name-name.wedding.zetron.in`.
+- Text lives in both `index.html` and `assets/routes-EvTaCw_B.js`: always change the two together. Page title and description are in `index.html` and `assets/index-CpTC0Y_9.js`.
+- RSVP WhatsApp numbers: the `WA` list at the top of `zetron.js`.
+- Couple photos (the "Our Portraits" page): `assets/couple-portrait-1.webp` and `assets/couple-portrait-2.webp`.
+- Backdrop below the countdown: `assets/celebration-arches.jpg`.
+- Keep the "Crafted by Zetron Tech" credit.

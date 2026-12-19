@@ -1,14 +1,49 @@
 /* Zetron Tech: RSVP replies go to WhatsApp; "Crafted by Zetron Tech" credit. */
 (() => {
   'use strict';
-  const WA = '918075988090';
+  // Every RSVP goes to both family numbers.
+  const WA = ['919665272084', '919423397278'];
   const IG = 'https://www.instagram.com/zetron.tech/';
   const couple = document.querySelector('meta[name="zt-couple"]')?.content || '';
   const preview = /\.pages\.dev$|\.vercel\.app$/.test(location.hostname);
+  // WhatsApp opens one chat at a time, so the guest sends the same reply to each number in turn.
   const send = (text) => {
-    const url = `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
-    const w = window.open(url, '_blank', 'noopener');
-    if (!w) location.href = url;
+    document.querySelector('.zt-rsvp')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'zt-rsvp';
+    dlg.setAttribute('aria-labelledby', 'zt-rsvp-title');
+    dlg.innerHTML = `<style>
+.zt-rsvp{margin:auto;width:min(25rem,calc(100vw - 2.5rem));max-height:calc(100dvh - 2rem);overflow:auto;padding:2.5rem 1.6rem 1.8rem;border:1px solid var(--gold);outline:1px solid color-mix(in oklab,var(--gold) 25%,transparent);outline-offset:-8px;background:linear-gradient(160deg,var(--card),var(--wine-deep));color:var(--gold-soft);text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.7)}
+.zt-rsvp::backdrop{background:rgba(15,2,5,.78);backdrop-filter:blur(4px)}
+.zt-rsvp h3{font:italic 300 2.1rem/1.1 var(--font-display);color:var(--gold);margin:0}
+.zt-rsvp p{font:italic 400 1.1rem/1.4 var(--font-display);margin:.8rem 0 1.4rem}
+.zt-rsvp a{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.8rem;padding:.95rem 1.4rem;border-radius:999px;font:500 1.05rem/1.2 var(--font-display);letter-spacing:.06em;color:var(--primary);text-decoration:none}
+.zt-rsvp a.is-sent{background:none;box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold-soft)}
+.zt-rsvp a:focus-visible,.zt-rsvp button:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px}
+.zt-rsvp button{margin-top:1.2rem;padding:.7rem 1.2rem;font:500 1rem/1 var(--font-display);letter-spacing:.08em;color:var(--gold);background:none;border:0;cursor:pointer}
+</style><h3 id="zt-rsvp-title">Send your RSVP</h3><p aria-live="polite">Please send your reply to both family numbers on WhatsApp.</p>`;
+    const links = WA.map((n, i) => {
+      const a = document.createElement('a');
+      a.className = 'foil-fill'; a.target = '_blank'; a.rel = 'noopener';
+      a.href = `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+      a.innerHTML = `<span>${i + 1}. +91 ${n.slice(2, 7)} ${n.slice(7)}</span><span class="zt-state">Send</span>`;
+      a.addEventListener('click', () => {
+        a.classList.remove('foil-fill'); a.classList.add('is-sent');
+        a.querySelector('.zt-state').textContent = 'Opened ✓';
+        const left = links.filter((l) => !l.classList.contains('is-sent')).length;
+        dlg.querySelector('p').textContent = left ? 'Thank you! Now please send it to the other number too.' : 'Thank you! Please make sure you pressed send in both chats.';
+      });
+      dlg.appendChild(a);
+      return a;
+    });
+    const close = document.createElement('button');
+    close.type = 'button'; close.textContent = 'Close';
+    close.addEventListener('click', () => dlg.close());
+    dlg.appendChild(close);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.appendChild(dlg);
+    dlg.showModal();
   };
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').replace(/[*:]+$/, '').trim();
 
